@@ -31,10 +31,48 @@ export function draw(ctx, state, ui) {
   drawSky(ctx, state);
   drawGround(ctx, state);
   drawStatics(ctx, state);
+  drawObjective(ctx, state);
   drawJoints(ctx, state);
   drawBodies(ctx, state);
   drawParticles(ctx, state);
   drawGhost(ctx, ui);
+  ctx.restore();
+}
+
+// In-world objective guides (gold, dashed): a still screenshot must show
+// WHAT the contraption has to accomplish, not just the parts. Derived from
+// the state's challenge markers, so no mode plumbing is needed:
+//  - bridge: a crossing arrow across the gap;
+//  - launch: a suggested flight path from the pad to the flag;
+//  - tower: already has its dashed survival zone + red line, so nothing here.
+function drawObjective(ctx, state) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,210,63,0.8)';
+  ctx.fillStyle = 'rgba(255,210,63,0.9)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([10, 8]);
+  ctx.font = 'bold 13px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  if (state.cart) {
+    // Crossing arrow above the road, from the left ledge to the right.
+    ctx.beginPath(); ctx.moveTo(360, 600); ctx.lineTo(930, 600); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(930, 600); ctx.lineTo(908, 590); ctx.lineTo(908, 610); ctx.closePath(); ctx.fill();
+    ctx.fillText('CROSS THE GAP', 650, 582);
+  } else if (state.flagZone) {
+    // Suggested flight path: launch pad up to the flag.
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath(); ctx.moveTo(210, 600); ctx.lineTo(990, 285); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 0.8;
+    const ang = Math.atan2(285 - 600, 990 - 210);
+    ctx.beginPath();
+    ctx.moveTo(990, 285);
+    ctx.lineTo(990 - Math.cos(ang - 0.4) * 18, 285 - Math.sin(ang - 0.4) * 18);
+    ctx.lineTo(990 - Math.cos(ang + 0.4) * 18, 285 - Math.sin(ang + 0.4) * 18);
+    ctx.closePath(); ctx.fill();
+    ctx.fillText('FLY TO THE FLAG', 600, 420);
+  }
   ctx.restore();
 }
 
